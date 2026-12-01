@@ -1,6 +1,13 @@
 --[=[
 
 Perplexity UI Library By Yuni
+
+Also, This UI was supposed to be from my toolkill script, but the UI was so good that i decided
+to turn it into a library instead 
+
+
+
+
 ]=]
 
 if PerplexityUILibrary then
@@ -6746,11 +6753,11 @@ function UI:Dropdown(p,t)
          Canvas.AnchorPoint=apDefault
       end
    end
-   gp("ied")(Canvas, function()
-      if CanvasOpened==true then
-         ToggleCanvas()
-      end 
-   end)
+   -- gp("ied")(Canvas, function()
+      -- if CanvasOpened==true then
+         -- ToggleCanvas()
+      -- end 
+   -- end)
    
    local Handle=Template["Handlers"]
    local Button=Handle["Toggle"]["Button"]
