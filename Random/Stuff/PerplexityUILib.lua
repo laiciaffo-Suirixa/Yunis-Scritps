@@ -399,14 +399,14 @@ Perplexity["Shad_175"] = Instance.new("UIShadow", Perplexity["Confirm_16D"]);
 Perplexity["UIAspectRatioConstraint_176"] = Instance.new("UIAspectRatioConstraint", Perplexity["ExampleNotifcation_15B"]);
 
 Perplexity["Perplexity UI_1"]["Name"] = [[Perplexity UI]];
-Perplexity["Perplexity UI_1"]["IgnoreGuiInset"] = true;
+Perplexity["Perplexity UI_1"]["IgnoreGuiInset"] = false;
 Perplexity["Perplexity UI_1"]["SafeAreaCompatibility"] = Enum.SafeAreaCompatibility.FullscreenExtension;
-Perplexity["Perplexity UI_1"]["ScreenInsets"] = Enum.ScreenInsets.DeviceSafeInsets;
 Perplexity["Perplexity UI_1"]["ZIndexBehavior"] = Enum.ZIndexBehavior.Global;
 Perplexity["Perplexity UI_1"]["DisplayOrder"] = 0;
 Perplexity["Perplexity UI_1"]["ResetOnSpawn"] = false;
 Perplexity["Perplexity UI_1"]["AutoLocalize"] = true;
 Perplexity["Perplexity UI_1"]["ClipToDeviceSafeArea"] = false;
+Perplexity["Perplexity UI_1"]["ScreenInsets"] = Enum.ScreenInsets.CoreUISafeInsets;
 Perplexity["GUI_2"]["Name"] = [[GUI]];
 Perplexity["GUI_2"]["Size"] = UDim2.new(0.5,0,0.5,70);
 Perplexity["GUI_2"]["Position"] = UDim2.new(0.5,0,0.5,40);
