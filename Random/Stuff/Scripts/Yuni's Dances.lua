@@ -33,6 +33,37 @@ local Values=Lib.Values
 local GetConfig=Lib.GetConfig
 local Notify=Lib.Notification
 
+
+local Override=true --// enable this if you wanna redownload utility assets again if theres an update(dev only)
+local ToDownload={
+   ["DanceModule"]={
+      Path=Functions:Call("GetPath","DanceModule"),
+      Url="https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Modules/DanceModule.lua",
+      AutoDownload=Override 
+   },
+   ["AnimModule"]={
+      Path=Functions:Call("GetPath","AnimModule"),
+      Url="https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Modules/AnimModule.lua",
+      AutoDownload=Override 
+   },
+   ["Yuni's Animator"]={
+      Path=Functions:Call("GetPath","Assets"),
+      Url="https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Assets/Yuni's Animator.lua",
+      AutoDownload=Override 
+   },
+   ["Yuni's Reanimate"]={
+      Path=Functions:Call("GetPath","Assets"),
+      Url="https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Assets/Yuni's Reanimate.lua",
+      AutoDownload=Override 
+   },
+   ["Steve's Animator"]={
+      Path=Functions:Call("GetPath","Assets"),
+      Url="https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Assets/Steve's Animator.lua",
+      AutoDownload=Override 
+   },
+}
+
+
 UI:InitUI({
    Name="Yuni's Dances", -- Will be the Main Folder
    Folders={
@@ -54,7 +85,25 @@ local Home=UI:NewTab("Home")
 local Settings=UI:NewTab("Settings")
 local ReanimatorSettings=UI:NewTab("Reanim Settings")
 local AnimSet=UI:NewTab("Anim Set")
+local UpdateInfo=UI:NewTab("Update Info")
 
+
+UpdateInfo:AddDivider({
+   Text="Version: 1.01"
+})
+UpdateInfo:AddDivider({
+   Text="Updates"
+})
+UpdateInfo:AddParagraph({
+   Text=[[
+|| Additions:
+   -- Added Anim Module and Emote master volumes to the settings tab,
+|| Fixes: 
+   -- Fixed an issue where you select an anim module after executing the script causes the previous anim modules m.Update to get applied across all anim modules,
+   causing you to re execute the script 
+ ]],
+   TextSize=20,
+})
 
 --// Main Configs
 local Main={
@@ -69,6 +118,8 @@ local Main={
    UseKeyboard=false,
    HotbarPosition="Middle",
    HotbarScale=1,
+   EmoteVolume=1,
+   AnimVolume=1,
    ScriptData={},
    ReanimatorData={
       Limb={
@@ -154,6 +205,10 @@ Functions:Add("LoadData", function ()
       end 
       
       Main.UseKeyboard=data.UseKeyboard
+      
+      --// Volumes
+      if type(data.EmoteVolume)=="number" then Main.EmoteVolume=math.clamp(data.EmoteVolume,0,1) end
+      if type(data.AnimVolume)=="number" then Main.AnimVolume=math.clamp(data.AnimVolume,0,1) end
       
       --// Camera
       SetCameraData("CameraBob")
@@ -286,6 +341,36 @@ Settings:AddSlider({
    Callback=function(value)
       Main.HotbarScale=value
       Functions:Call("ScaleHotbar",value)
+      Functions:Call("SaveConfig","ScriptConfigs",Main)
+   end,
+})
+
+Settings:AddDivider({
+   Text="Audio",
+})
+Settings:AddSlider({
+   Name="Emote Volume",
+   Description="How loud it is",
+   Min=0,
+   Max=1,
+   Default=Main.EmoteVolume or 1,
+   Callback=function(value)
+      value=math.floor(value*100+.5)/100
+      Main.EmoteVolume=value
+      Functions:Call("SetEmoteVolume",value)
+      Functions:Call("SaveConfig","ScriptConfigs",Main)
+   end,
+})
+Settings:AddSlider({
+   Name="Anim Module Volume",
+   Description="How loud it is",
+   Min=0,
+   Max=1,
+   Default=Main.AnimVolume or 1,
+   Callback=function(value)
+      value=math.floor(value*100+.5)/100
+      Main.AnimVolume=value
+      Functions:Call("SetAnimVolume",value)
       Functions:Call("SaveConfig","ScriptConfigs",Main)
    end,
 })
@@ -789,45 +874,12 @@ Functions:Add("GetFile", function(path,name,url)
    end
 end)
 
-local Override=true --// enable this if you wanna redownload utility assets again if theres an update(dev only)
-local ToDownload={
-   ["DanceModule"]={
-      Path=Functions:Call("GetPath","DanceModule"),
-      Url="https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Modules/DanceModule.lua",
-      AutoDownload=Override 
-   },
-   ["AnimModule"]={
-      Path=Functions:Call("GetPath","AnimModule"),
-      Url="https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Modules/AnimModule.lua",
-      AutoDownload=Override 
-   },
-   ["Yuni's Animator"]={
-      Path=Functions:Call("GetPath","Assets"),
-      Url="https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Assets/Yuni's Animator.lua",
-      AutoDownload=Override 
-   },
-   ["Yuni's Reanimate"]={
-      Path=Functions:Call("GetPath","Assets"),
-      Url="https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Assets/Yuni's Reanimate.lua",
-      AutoDownload=Override 
-   },
-   ["Steve's Animator"]={
-      Path=Functions:Call("GetPath","Assets"),
-      Url="https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Assets/Steve's Animator.lua",
-      AutoDownload=Override 
-   },
-}
-
 for n,v in ToDownload do
    Functions:Call("DownloadAssert",
    v.Path,
    n..".lua",
    v.Url,(v.AutoDownload or false))
 end
-
-
-
-
 
 Functions:Add("MainPart", function()
    --// Main Script
@@ -1160,6 +1212,33 @@ Functions:Add("MainPart", function()
    
    Script.Sound=Sound
    Script.Sound1=Sound1
+   
+   local SoundService=Functions:Call("GetProp","gs","SoundService")
+   local function MakeGroup(name,volume)
+      local old=SoundService:FindFirstChild(name) --// leftover from a previous execution
+      if old then old:Destroy() end
+      local g=Instance.new("SoundGroup")
+      g.Name=name
+      g.Volume=math.clamp(volume or 1,0,1)
+      g.Parent=SoundService
+      return g
+   end
+   local EmoteGroup=MakeGroup("Yuni_EmoteVolume",Main.EmoteVolume)
+   local AnimGroup=MakeGroup("Yuni_AnimVolume",Main.AnimVolume)
+   Sound.SoundGroup=EmoteGroup
+   Sound1.SoundGroup=AnimGroup
+   Script.EmoteSoundGroup=EmoteGroup
+   Script.AnimSoundGroup=AnimGroup --// anim modules can do sound.SoundGroup=util.AnimSoundGroup to follow the slider
+   Functions:Add("SetEmoteVolume", function(v)
+      EmoteGroup.Volume=math.clamp(v,0,1)
+   end)
+   Functions:Add("SetAnimVolume", function(v)
+      AnimGroup.Volume=math.clamp(v,0,1)
+   end)
+   UI:GetUI().Destroying:Once(function()
+      EmoteGroup:Destroy()
+      AnimGroup:Destroy()
+   end)
    function Script:GetFigureModel()
       return workspace:FindFirstChild("Gelatek Plexity")
    end
@@ -1602,7 +1681,7 @@ Functions:Add("MainPart", function()
                                              Notify({Text="Applied",Size=18,Color=Functions:Call("GetProp","rgb",0,255,0)})
                                              Functions:Call("ApplyAnimModule", m)
                                           else
-                                             Notify({Text="Overriden previously selected anim module.",Size=18,Color=Functions:Call("GetProp","rgb",0,255,0)})
+                                             Notify({Text="Overriden previously selected anim module, applying this instead.",Size=18,Color=Functions:Call("GetProp","rgb",0,255,0)})
                                           end
                                        end
                                     })
@@ -1700,7 +1779,7 @@ Functions:Add("MainPart", function()
    }
    local isApplying=false
    local pendingModule=nil
-   local ApplyGen=0 
+   local ApplyGen=0
 
    local function WaitForFigure(gen)
       while not workspace:FindFirstChild("Gelatek Plexity") do
@@ -1718,7 +1797,6 @@ Functions:Add("MainPart", function()
       Script.Sound1:Stop()
       Script.Sound1.TimePosition=0
       
-      --// claim the old module so nothing else (Stop) destroys it a second time
       local old=Script.AnimModule.CurModule
       Script.AnimModule.CurModule=nil
       if old and old.Destroy then
@@ -1776,7 +1854,7 @@ Functions:Add("MainPart", function()
    end
 
    Functions:Add("ApplyAnimModule", function(m)
-      if not Script.IsRunning then return end 
+      if not Script.IsRunning then return end
       ApplyGen+=1
       pendingModule=m
       if isApplying then return end 
