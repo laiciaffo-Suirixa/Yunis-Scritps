@@ -33,6 +33,22 @@ local Values=Lib.Values
 local GetConfig=Lib.GetConfig
 local Notify=Lib.Notification
 
+UI:InitUI({
+   Name="Yuni's Dances", -- Will be the Main Folder
+   Folders={
+      Content="Content",
+      Modules="Content/Modules",
+      DanceModule="Content/Modules/Dance Module",
+      AnimModule="Content/Modules/Anim Module",
+      Models="Content/Models",
+      Audios="Content/Audios",
+      Animations="Content/Animations",
+      Images="Content/Images",
+      HatMaps="Content/HatMaps",
+      Assets="Content/Assets",
+   },
+})
+
 
 local Override=true --// enable this if you wanna redownload utility assets again if theres an update(dev only)
 local ToDownload={
@@ -62,23 +78,6 @@ local ToDownload={
       AutoDownload=Override 
    },
 }
-
-
-UI:InitUI({
-   Name="Yuni's Dances", -- Will be the Main Folder
-   Folders={
-      Content="Content",
-      Modules="Content/Modules",
-      DanceModule="Content/Modules/Dance Module",
-      AnimModule="Content/Modules/Anim Module",
-      Models="Content/Models",
-      Audios="Content/Audios",
-      Animations="Content/Animations",
-      Images="Content/Images",
-      HatMaps="Content/HatMaps",
-      Assets="Content/Assets",
-   },
-})
 
 
 local Home=UI:NewTab("Home")
