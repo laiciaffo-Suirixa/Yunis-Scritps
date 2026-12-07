@@ -239,7 +239,7 @@ Settings:AddDropdown({
    MultiToggle=false,
    Options={
       {
-        Type="Toggle",
+         Type="Toggle",
          Name="Left",
          Description="",
          Default=Main.HotbarPosition=="Left" and true or false,
@@ -251,7 +251,7 @@ Settings:AddDropdown({
          end,
       },
       {
-        Type="Toggle",
+         Type="Toggle",
          Name="Middle",
          Description="",
          Default=Main.HotbarPosition=="Middle" and true or false,
@@ -263,7 +263,7 @@ Settings:AddDropdown({
          end,
       },
       {
-        Type="Toggle",
+         Type="Toggle",
          Name="Right",
          Description="",
          Default=Main.HotbarPosition=="Right" and true or false,
@@ -369,6 +369,7 @@ Settings:AddButton({
 local Debouce=false
 Functions:Add("RefreshReanimTab", function(type)
    if Debounce then return end
+   ReanimatorSettings:ClearCanvas()
    Debounce=true 
    task.spawn(function()
       wait(.05)
@@ -404,7 +405,6 @@ Functions:Add("RefreshReanimTab", function(type)
          end 
       end
    end
-   ReanimatorSettings:ClearCanvas()
    ReanimatorSettings:AddSlider({
       Name="Model Scale",
       Description="How big reanimate character is",
@@ -1583,6 +1583,7 @@ Functions:Add("MainPart", function()
                                  Text="Open",
                                  Callback=function()
                                     if Script.AnimModule.CurrentlyOpened~=nil then Script.AnimModule.CurrentlyOpened:ClearCanvas() Script.AnimModule.CurrentlyOpened=nil end  
+                                    if Script.AnimModule.CurrentModule~=nil then Script.AnimModule.CurrentModule=nil end  
                                     
                                     local Tab=AnimSet:OpenTab(m.Name)
                                     Script.AnimModule.CurrentlyOpened=Tab
@@ -1594,10 +1595,15 @@ Functions:Add("MainPart", function()
                                        Description="Applies the animation",
                                        Text="Apply",
                                        Callback=function()
-                                          Notify({Text="Applied",Size=18,Color=Functions:Call("GetProp","rgb",0,255,0)})
                                           Main.ScriptData["SelectedAnimModule"]=m.Name
                                           Functions:Call("SaveConfig","ScriptConfigs",Main)
-                                          Functions:Call("ApplyAnimModule", m)
+                                          Script.AnimModule.CurrentModule=m
+                                          if Script.IsRunning then
+                                             Notify({Text="Applied",Size=18,Color=Functions:Call("GetProp","rgb",0,255,0)})
+                                             Functions:Call("ApplyAnimModule", m)
+                                          else
+                                             Notify({Text="Overriden previously selected anim module.",Size=18,Color=Functions:Call("GetProp","rgb",0,255,0)})
+                                          end
                                        end
                                     })
                                     
@@ -1692,14 +1698,30 @@ Functions:Add("MainPart", function()
       ["RootJoint"]=cf(0,0,0)*angles(rad(-90),rad(0),rad(180)),
       ["Neck"]=cf(0,1,0)*angles(rad(-90),rad(0),rad(180)),
    }
-   Functions:Add("ApplyAnimModule", function(m)
+   local isApplying=false
+   local pendingModule=nil
+   local ApplyGen=0 
+
+   local function WaitForFigure(gen)
+      while not workspace:FindFirstChild("Gelatek Plexity") do
+         if ApplyGen~=gen or not Script.IsRunning then return false end
+         task.wait()
+      end
+      return true
+   end
+
+   local function ApplyAnimModuleNow(m, gen)
       if Script.AnimModule.Connection then
          Script.AnimModule.Connection:Disconnect()
          Script.AnimModule.Connection=nil
       end
       Script.Sound1:Stop()
       Script.Sound1.TimePosition=0
-      if Script.AnimModule.CurModule and Script.AnimModule.CurModule.Destroy then
+      
+      --// claim the old module so nothing else (Stop) destroys it a second time
+      local old=Script.AnimModule.CurModule
+      Script.AnimModule.CurModule=nil
+      if old and old.Destroy then
          local c=os.clock()+.2
          while true do
             if os.clock()>c then break end
@@ -1723,27 +1745,64 @@ Functions:Add("MainPart", function()
             end)
             wait()
          end
-         Script.AnimModule.CurModule.Destroy(Script,Script:GetFigureModel())
+         local ok,err=pcall(old.Destroy,Script,Script:GetFigureModel())
+         if not ok then warn("Destroy failed for "..tostring(old.Name)..": "..tostring(err)) end
       end
-      Script.AnimModule.CurModule=m
-      local module=Script.AnimModule.CurModule
-      local isloaded=false
+      if ApplyGen~=gen or not Script.IsRunning then return end
+      
       if m.Init then
-         workspace:WaitForChild("Gelatek Plexity") 
-         if module~=Script.AnimModule.CurModule then return end
+         if not WaitForFigure(gen) then return end
          local data=Main.ScriptData["AnimModule_" ..m.Name]
          pcall(m.LoadConfigs,data)
+         Script.AnimModule.CurModule=m 
          m.Init(Script)
-         isloaded=true
+      else
+         Script.AnimModule.CurModule=m
       end
+      if ApplyGen~=gen or not Script.IsRunning then return end
+      
       local rs=Functions:Call("GetProp","gs","RunService")
+      if Script.AnimModule.Connection then
+         Script.AnimModule.Connection:Disconnect()
+      end
       Script.AnimModule.Connection=rs.PostSimulation:Connect(function(dt)
+         if Script.AnimModule.CurModule~=m then return end
          if Script.IsPlayingEmote then return end
          if not Script.IsRunning then return end
          if m.Update then 
             m.Update(Script,dt)
          end
       end)
+   end
+
+   Functions:Add("ApplyAnimModule", function(m)
+      if not Script.IsRunning then return end 
+      ApplyGen+=1
+      pendingModule=m
+      if isApplying then return end 
+      isApplying=true
+      while pendingModule do
+         local target=pendingModule
+         pendingModule=nil
+         local ok,err=pcall(ApplyAnimModuleNow,target,ApplyGen)
+         if not ok then warn("ApplyAnimModule failed: "..tostring(err)) end
+      end
+      isApplying=false
+   end)
+   
+   Functions:Add("StopAnimModule", function()
+      ApplyGen+=1
+      pendingModule=nil
+      if Script.AnimModule.Connection then
+         Script.AnimModule.Connection:Disconnect()
+         Script.AnimModule.Connection=nil
+      end
+      local cur=Script.AnimModule.CurModule
+      Script.AnimModule.CurModule=nil
+      if cur and cur.Destroy then
+         local ok,err=pcall(cur.Destroy,Script,Script:GetFigureModel())
+         if not ok then warn("Destroy failed for "..tostring(cur.Name)..": "..tostring(err)) end
+      end
    end)
    Functions:Call("Refresh Anim Modules")
    
@@ -1795,7 +1854,6 @@ Functions:Add("MainPart", function()
             local name=Main.ScriptData["SelectedAnimModule"]
             for _,e in AnimationModules do
                if e.Module.Name==name then
-                  Script.AnimModule.CurModule=e.Module
                   Functions:Call("ApplyAnimModule",e.Module)
                   break
                end
@@ -2271,11 +2329,7 @@ Functions:Add("MainPart", function()
             writefile(Functions:Call("GetPath","Assets").."/Yuni's Reanimate.lua",game:HttpGet("https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Assets/Yuni's Reanimate.lua"))--// redownload the reanimate lol
          end
       end)
-      if Script.AnimModule.Connection then
-         Script.AnimModule.Connection:Disconnect()
-         Script.AnimModule.Connection=nil
-      end
-      Script.AnimModule.CurModule.Destroy(Script,Script:GetFigureModel())
+      Functions:Call("StopAnimModule")
       Script.ButtonsUI.Visible=false
       Script:UnbindAllActions()
       Script.IsRunning=false
