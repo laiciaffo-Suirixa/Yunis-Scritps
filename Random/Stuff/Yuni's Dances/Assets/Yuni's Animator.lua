@@ -170,24 +170,34 @@ function Animator:Update(time)
    self._TimePosition=CurrentTime
    local prev,next=getSurrounding(self._Animation,self._TimePosition)
    if not prev or not next then return end 
-   local Alpha=self.Alpha
+   local span=CurrentTime-prev.Time
+   local Alpha=self.Alpha==1 and 1 or (self._TimePosition-prev.Time)/(next.Time-prev.Time)
+   local Blend=Alpha
    for Part,Data in next.PoseData do
       local PreviousPose=prev.PoseData[Part]
       local PoseCFrame=Data.CFrame
+      local Ease=TweenService:GetValue(Alpha,Data.EaseStyle,Data.EaseDirection)
       if PreviousPose then
-         local Ease=TweenService:GetValue(Alpha,Data.EaseStyle,Data.EaseDirection)
          PoseCFrame=PreviousPose.CFrame:Lerp(Data.CFrame,Ease)
       end 
       local motor=self._Motors[Part]
       local scale=self.Rig:GetScale() or 1
       PoseCFrame=PoseCFrame.Rotation+(PoseCFrame.Position*scale)
       if motor then
-         motor.Transform=PoseCFrame
+         if Blend>=1 then
+            motor.Transform=PoseCFrame
+         elseif Blend>0 then
+            motor.Transform=motor.Transform:Lerp(PoseCFrame,Ease)
+         end
          motor.Enabled=true
       end 
       local weld=self._Welds[Part]
       if weld and self.ShouldUseProps==true then
-         weld.Joint.C0=PoseCFrame
+         if Blend>=1 then
+            weld.Joint.C0=PoseCFrame
+         elseif Blend>0 then
+            weld.Joint.C0=weld.Joint.C0:Lerp(PoseCFrame,Blend)
+         end
       end 
    end 
 end
