@@ -100,6 +100,7 @@ UpdateInfo:AddParagraph({
 || Fixes: 
    -- Fixed an issue where you select an anim module after executing the script causes the previous anim modules m.Update to get applied across all anim modules,
    causing you to re execute the script 
+   -- Fixed Camera bobbing issue
  ]],
    TextSize=20,
 })
@@ -2379,7 +2380,7 @@ Functions:Add("MainPart", function()
          if Camera.DynamicCamera then
             upd(dt)
          end
-         if Camera.CameraBob==true and Script.CurrentEmote~=nil then
+         if Camera.CameraBob==true and Script:GetFigureModel():GetAttribute("IsDancing")==true then
             cam.FieldOfView=70-bob*1.5
          else 
             cam.FieldOfView=70
