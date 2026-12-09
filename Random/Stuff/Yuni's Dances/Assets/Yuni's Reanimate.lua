@@ -1144,6 +1144,17 @@ Reanim.Start=function(data)
          Internal.IsBreakJoints=false
          local this=c
          local HatsNames={}
+         local hrp=this:WaitForChild("HumanoidRootPart")
+         Reanim.Get("gpcs")(hrp,"CanCollide", function()
+            if hrp.CanCollide then hrp.CanCollide=false end 
+         end)
+         task.spawn(function()
+            while true do
+               rs["PreSimulation"]:Wait()
+               hrp.CanCollide=false
+               if not hrp or this:WaitForChild("Humanoid").Health==0 then break end 
+            end 
+         end)
          local network=math.clamp(plr:GetNetworkPing(),.1,1)
          -- task.spawn(function()
             if plr.Backpack:FindFirstChildOfClass("Tool") then 
@@ -1291,17 +1302,7 @@ Reanim.Start=function(data)
             end
          end
          local elapsed=0
-         local hrp=this:WaitForChild("HumanoidRootPart")
-         Reanim.Get("gpcs")(hrp,"CanCollide", function()
-            if hrp.CanCollide then hrp.CanCollide=false end 
-         end)
-         task.spawn(function()
-            while true do
-               rs["PreSimulation"]:Wait()
-               hrp.CanCollide=false
-               if not hrp or this:WaitForChild("Humanoid").Health==0 then break end 
-            end 
-         end)
+         
          for n,a in Internal.Accessories do
             local ok=pcall(function() this:WaitForChild(n,.2):FindFirstChild("Handle"):BreakJoints() end)
             if not ok then
@@ -1310,7 +1311,6 @@ Reanim.Start=function(data)
                continue 
             end
          end
-         local hrp=this:FindFirstChild("HumanoidRootPart")
          local Rhrp=Reanim.Character:FindFirstChild("HumanoidRootPart").CFrame 
          Internal.IsBreakJoints=true
          Internal.OnBreakJointsProcess=false
@@ -1530,7 +1530,7 @@ Reanim.Start=function(data)
          local Rhrp=Reanim.Character:FindFirstChild("HumanoidRootPart").CFrame 
          local t=os.clock()+(.1+(network/1.5)) --// Should be enough to combat network ping 
          local flip=hrp.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(-1.5707963267948966,0,0)
-         local void=hrp.CFrame*CFrame.new(0,fpdh+10+(network/5),0)*CFrame.Angles(-1.5707963267948966,0,0)
+         local void=hrp.CFrame*CFrame.new(0,fpdh+1+(network/5),0)*CFrame.Angles(-1.5707963267948966,0,0)
          task.delay(.1+(network/2.1), function()
             pcall(function()
                -- char["Right Arm"].Parent=nil
