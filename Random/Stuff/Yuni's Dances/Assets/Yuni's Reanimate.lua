@@ -1051,10 +1051,17 @@ Reanim.Start=function(data)
       elseif a:IsA("Tool") and a.Parent==plr.Character then
          if not Internal.ClientTools[a] then
             Internal.ClientTools[a]=true
-            if a.RequiresHandle then a.RequiresHandle=false end
+            if not Internal.HatReanimed then
+               if not Internal.LimbBreakJoints then 
+                  a.RequiresHandle=false
+               end
+            end
+            if Internal.HatReanimed then
+               a.RequiresHandle=false
+            end
             local client=Internal.MakeFakeTool()
             if not client then Internal.ClientTools[a]=nil return end
-            Internal.ClientTools[a]=client --// real tool -> its fake tool on the reanimate rig
+            Internal.ClientTools[a]=client
             client.Grip=a.Grip
             local han=Reanim.FindChild(a,"Handle")
             local chan=Reanim.FindChild(client,"Handle")
@@ -1062,8 +1069,14 @@ Reanim.Start=function(data)
             local prscon=rs["PostSimulation"]:Connect(function()
                if a.Parent==plr.Character and client.Parent then 
                   client.Grip=a.Grip
-                  --// Like Steve's: the real tool has no real grip weld/right arm to hold it, so don't let RequiresHandle block using it
-                  if a.RequiresHandle then a.RequiresHandle=false end
+                  if Internal.HatReanimed then
+                     a.RequiresHandle=false
+                  end
+                  if not Internal.HatReanimed then
+                     if not Internal.LimbBreakJoints then 
+                        a.RequiresHandle=false
+                     end
+                  end
                   local han=Reanim.FindChild(a,"Handle")
                   local chan=Reanim.FindChild(client,"Handle")
                   if han then chan.Size=han.Size end
@@ -1073,6 +1086,7 @@ Reanim.Start=function(data)
                      weld.C1=a.Grip
                   end
                else 
+                  -- a.RequiresHandle=true
                   client:Destroy()
                   Internal.ClientTools[a]=nil
                end 
@@ -1367,6 +1381,7 @@ Reanim.Start=function(data)
             local Rhrp=Reanim.Character:FindFirstChild("Torso").CFrame 
             local cf = CFrame.new
             local ok = false
+            local Tools = {}
             hrp.CFrame = Rhrp * cf(0,0,10)
             task.spawn(function()
                while true do
@@ -1379,19 +1394,45 @@ Reanim.Start=function(data)
             end)
             wait(network)
             ok = true
+            
             for _,v in plr.Backpack:GetChildren() do
                if v:IsA("Tool") then
-                  if not v: FindFirstChild("Handle") then continue end
+                  if not v:FindFirstChild("Handle") then continue end
                   v.Parent = char
                end
             end
             wait(network/10)
             for _,v in char:GetChildren() do
                if v:IsA("Tool") then
-                  if not v: FindFirstChild("Handle") then continue end
+                  if not v:FindFirstChild("Handle") then continue end
                   v.Parent = plr.Backpack
                end
             end
+            task.spawn(function()
+               local elapsed = 0
+               repeat
+                  wait()
+                  elapsed += 1
+               until not char:FindFirstChild("Right Arm") and not char:FindFirstChild("RightHand") or elapsed >= 50
+               for _,v in plr.Backpack:GetChildren() do
+                  if v:IsA("Tool") then
+                     if not v:FindFirstChild("Handle") then continue end
+                     table.insert(Tools, v)
+                  end
+               end
+               for _=1,3 do 
+                  for _,v in Tools do
+                     if v:IsA("Tool") then
+                        task.spawn(function()
+                           v.Parent = char
+                           wait(.01)
+                           v.Parent = plr.Backpack
+                        end)
+                        wait(.001)
+                     end
+                  end
+               end 
+            end)
          end
          local FString=function(a,b) 
             if a==nil then return end
@@ -1533,14 +1574,8 @@ Reanim.Start=function(data)
          local Rhrp=Reanim.Character:FindFirstChild("HumanoidRootPart").CFrame 
          local t=os.clock()+(.1+(network/1.5)) --// Should be enough to combat network ping 
          local flip=hrp.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(-1.5707963267948966,0,0)
-         local void=hrp.CFrame*CFrame.new(0,fpdh+10+(network/5),0)*CFrame.Angles(-1.5707963267948966,0,0)
+         local void=hrp.CFrame*CFrame.new(0,fpdh+.2+(network/5),0)*CFrame.Angles(-1.5707963267948966,0,0)
          task.delay(.1+(network/2.1), function()
-            pcall(function()
-               -- char["Right Arm"].Parent=nil
-            end)
-            pcall(function()
-               -- char["RightHand"].Parent=nil
-            end)
             local h=char:FindFirstChild("Humanoid")
             if hrp then
                if h then
@@ -1775,7 +1810,6 @@ Reanim.Start=function(data)
          if ok then owned=res end
       end
       if owned==nil then owned=part.ReceiveAge==0 end
-      --// Local-only red highlight on parts we don't own (removed as soon as we do)
       local hl=part:FindFirstChild("_UnclaimedHighlight")
       if owned then
          if hl then hl:Destroy() end
