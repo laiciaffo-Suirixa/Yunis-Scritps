@@ -101,6 +101,7 @@ UpdateInfo:AddParagraph({
    -- Fixed an issue where you select an anim module after executing the script causes the previous anim modules m.Update to get applied across all anim modules,
    causing you to re execute the script 
    -- Fixed Camera bobbing issue
+   -- Tool Equip support(Beta)
  ]],
    TextSize=20,
 })
@@ -1804,6 +1805,7 @@ Functions:Add("MainPart", function()
          while true do
             if os.clock()>c then break end
             pcall(function()
+               
                for _,m6 in Script:GetFigureModel():GetDescendants() do
                   if m6:IsA("Motor6D") then
                      local OrigP0={
@@ -1833,6 +1835,7 @@ Functions:Add("MainPart", function()
          local data=Main.ScriptData["AnimModule_" ..m.Name]
          pcall(m.LoadConfigs,data)
          Script.AnimModule.CurModule=m 
+         Script:GetFigureModel().Humanoid.WalkSpeed=16*Script:GetFigureModel():GetScale()
          m.Init(Script)
       else
          Script.AnimModule.CurModule=m
@@ -2404,7 +2407,7 @@ Functions:Add("MainPart", function()
          local lp=Players.LocalPlayer
          local name=lp.Name
          if not playerstoskip[name] and Override then
-            writefile(Functions:Call("GetPath","Assets").."/Yuni's Reanimate.lua",game:HttpGet("https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Assets/Yuni's Reanimate.lua"))--// redownload the reanimate lol
+            -- writefile(Functions:Call("GetPath","Assets").."/Yuni's Reanimate.lua",game:HttpGet("https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Assets/Yuni's Reanimate.lua"))--// redownload the reanimate lol
          end
       end)
       Functions:Call("StopAnimModule")
