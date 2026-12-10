@@ -1754,7 +1754,7 @@ Reanim.Start=function(data)
                if (clock-claim)<.51 then
                   local offsetpos=(claimpos-a.Position)
                   local offxz=(offsetpos*v3_101)
-                  a.AssemblyLinearVelocity=Vector3.new(0,Axis,0)
+                  a.AssemblyLinearVelocity=Vector3.new(0,Axis*2,0)
                else
                   local fv=b.AssemblyLinearVelocity
                   local fxz=fv*v3_101
@@ -1764,7 +1764,7 @@ Reanim.Start=function(data)
                state.claimed=clock
                local fv=b.AssemblyLinearVelocity
                local fxz=fv*v3_101
-               a.AssemblyLinearVelocity=fxz+v3_010*Axis
+               a.AssemblyLinearVelocity=fxz+v3_010*(Axis*2)
                --// also track x and z velocity from where its attached to
             end
          else
@@ -1776,7 +1776,7 @@ Reanim.Start=function(data)
                      local scale=Reanim.Character:GetScale()
                      -- a.CFrame=Rhrp.CFrame*CFrame.new(0, 4*scale, 0)
                   end
-                  a.AssemblyLinearVelocity=Vector3.new(0, Axis, 0)
+                  a.AssemblyLinearVelocity=Vector3.new(0, Axis*2, 0)
                   state.claimed=nil
                end
                state.claimboost=nil
@@ -1788,7 +1788,7 @@ Reanim.Start=function(data)
             if Internal.SpawnTp==2 or Internal.SpawnTp==3 then --// velocity isnt enough for these 2, we'll just increase it lol
                a.AssemblyLinearVelocity=(v3_010*(Axis*1.45))
             else
-               a.AssemblyLinearVelocity=v3_010*Axis
+               a.AssemblyLinearVelocity=(v3_010*(Axis*1.045))
             end
             if Internal.IsBreakJoints==false then --// position it above the character while the hrp is being teleported
                local Rhrp=Reanim.Character:FindFirstChild("HumanoidRootPart").CFrame 
