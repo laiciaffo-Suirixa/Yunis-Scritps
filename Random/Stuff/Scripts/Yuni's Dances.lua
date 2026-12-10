@@ -274,7 +274,7 @@ Home:AddButton({
    Text="Copy",
    Callback=function()
       if setclipboard then
-         setclipboard("https://discord.gg/S3kH9zDhz")
+         setclipboard("https://discord.gg/sgfqMB9")
          Notify({
             Text="Link has been copied!",
             Size=18,
@@ -1895,7 +1895,7 @@ Functions:Add("MainPart", function()
       isloading=true
       local reanim=Functions:Call("GetPath","Assets").."/Yuni's Reanimate.lua"
       local inv=Functions:Call("GetPath","Assets").."/MainUI.lua"
-      local MainUI=loadstring(game:HttpGet("https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/main/Random/Stuff/Yuni's Dances/Assets/MainUI.lua"))()
+      local MainUI=loadstring(game:HttpGet("https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/refs/heads/main/Random/Stuff/Yuni's Dances/Assets/MainUI.lua"))()
       -- local MainUI=loadstring(readfile(inv))()
       local Reanimate=loadstring(readfile(reanim))()
       
