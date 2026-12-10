@@ -1786,9 +1786,9 @@ Reanim.Start=function(data)
             local fxz=fv*v3_101
             
             if Internal.SpawnTp==2 or Internal.SpawnTp==3 then --// velocity isnt enough for these 2, we'll just increase it lol
-               a.AssemblyLinearVelocity=fxz+(v3_010*(Axis*1.45))
+               a.AssemblyLinearVelocity=(v3_010*(Axis*1.45))
             else
-               a.AssemblyLinearVelocity=fxz+(v3_010*Axis)
+               a.AssemblyLinearVelocity=v3_010*Axis
             end
             if Internal.IsBreakJoints==false then --// position it above the character while the hrp is being teleported
                local Rhrp=Reanim.Character:FindFirstChild("HumanoidRootPart").CFrame 
