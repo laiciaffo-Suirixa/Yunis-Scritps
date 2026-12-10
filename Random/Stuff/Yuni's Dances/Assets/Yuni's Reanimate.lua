@@ -991,6 +991,11 @@ Reanim.Start=function(data)
    Internal.Accessories={}
    Internal.LastRepeat=0
    Internal.LastRespawn=0
+   Internal.Character=Reanim.GetService("Players").LocalPlayer.Character
+   Internal.OldCharacter=Reanim.GetService("Players").LocalPlayer.Character
+   Internal.IsBreakJoints=false
+   Internal.OnBreakJointsProcess=false
+   Internal.Running=true
    Internal.Grip=Reanim.Get("cf")(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, -1, 0)
    Internal.KillTargets={}
    Internal.GetGripOffset=function()
@@ -1049,7 +1054,7 @@ Reanim.Start=function(data)
             if a.Enabled==true then a.Enabled=false end
          end)
       elseif a:IsA("Tool") and a.Parent==plr.Character then
-         if not Internal.ClientTools[a] then
+         if not Internal.ClientTools[a] and Internal.IsBreakJoints == true then
             Internal.ClientTools[a]=true
             if not Internal.HatReanimed then
                if not Internal.LimbBreakJoints then 
@@ -1150,18 +1155,14 @@ Reanim.Start=function(data)
       Root.CFrame=RootCF
    end
    
-   Internal.Character=Reanim.GetService("Players").LocalPlayer.Character
-   Internal.OldCharacter=Reanim.GetService("Players").LocalPlayer.Character
-   Internal.IsBreakJoints=false
-   Internal.OnBreakJointsProcess=false
-   Internal.Running=true
+   
    Internal.DoBreakJoints=function(c)
       if (Internal.LimbBreakJoints and Internal.HatReanimed==false) then
          Internal.OnBreakJointsProcess=true
          Internal.IsBreakJoints=false
          local this=c
          local HatsNames={}
-         local network=math.clamp(plr:GetNetworkPing(),.1,1)
+         local network=math.clamp(plr:GetNetworkPing(),.25,1)
          -- task.spawn(function()
             if plr.Backpack:FindFirstChildOfClass("Tool") then 
                local hrp=this:WaitForChild("HumanoidRootPart")
@@ -1375,7 +1376,7 @@ Reanim.Start=function(data)
                end
             end
          end)
-         local network=math.clamp(plr:GetNetworkPing(),.1,1)
+         local network=math.clamp(plr:GetNetworkPing(),.25,1)
          if plr.Backpack:FindFirstChildOfClass("Tool") then 
             local hrp=char:WaitForChild("HumanoidRootPart")
             local Rhrp=Reanim.Character:FindFirstChild("Torso").CFrame 
@@ -1413,7 +1414,7 @@ Reanim.Start=function(data)
                repeat
                   wait()
                   elapsed += 1
-               until not char:FindFirstChild("Right Arm") and not char:FindFirstChild("RightHand") or elapsed >= 50
+               until not char:FindFirstChild("Right Arm") and not char:FindFirstChild("RightHand") or elapsed >= 10
                for _,v in plr.Backpack:GetChildren() do
                   if v:IsA("Tool") then
                      if not v:FindFirstChild("Handle") then continue end
@@ -1425,10 +1426,9 @@ Reanim.Start=function(data)
                      if v:IsA("Tool") then
                         task.spawn(function()
                            v.Parent = char
-                           wait(.01)
+                           wait(.001)
                            v.Parent = plr.Backpack
                         end)
-                        wait(.001)
                      end
                   end
                end 
@@ -1574,7 +1574,7 @@ Reanim.Start=function(data)
          local Rhrp=Reanim.Character:FindFirstChild("HumanoidRootPart").CFrame 
          local t=os.clock()+(.1+(network/1.5)) --// Should be enough to combat network ping 
          local flip=hrp.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(-1.5707963267948966,0,0)
-         local void=hrp.CFrame*CFrame.new(0,fpdh+.2+(network/5),0)*CFrame.Angles(-1.5707963267948966,0,0)
+         local void=hrp.CFrame*CFrame.new(0,fpdh+.3+(network/5),0)*CFrame.Angles(-1.5707963267948966,0,0)
          task.delay(.1+(network/2.1), function()
             local h=char:FindFirstChild("Humanoid")
             if hrp then
@@ -1718,7 +1718,7 @@ Reanim.Start=function(data)
                if Rhrp then
                   local scale=Reanim.Character:GetScale()
                   local RCF=Rhrp.CFrame * CFrame.new(TimeCos,3*scale+TimeSin,0)
-                  a.CFrame=RCF
+                  -- a.CFrame=RCF
                end
             end
             
@@ -1758,13 +1758,13 @@ Reanim.Start=function(data)
                else
                   local fv=b.AssemblyLinearVelocity
                   local fxz=fv*v3_101
-                  a.AssemblyLinearVelocity=fxz+v3_010*(Axis*1.5)
+                  a.AssemblyLinearVelocity=fxz+v3_010*(Axis*2)
                end 
             else 
                state.claimed=clock
                local fv=b.AssemblyLinearVelocity
                local fxz=fv*v3_101
-               a.AssemblyLinearVelocity=fxz+v3_010*(Axis*1.5) --// Slightly increase Y velocity 
+               a.AssemblyLinearVelocity=fxz+v3_010*Axis
                --// also track x and z velocity from where its attached to
             end
          else
@@ -1776,7 +1776,7 @@ Reanim.Start=function(data)
                      local scale=Reanim.Character:GetScale()
                      -- a.CFrame=Rhrp.CFrame*CFrame.new(0, 4*scale, 0)
                   end
-                  a.AssemblyLinearVelocity=Vector3.new(0, Axis*1.5, 0)
+                  a.AssemblyLinearVelocity=Vector3.new(0, Axis, 0)
                   state.claimed=nil
                end
                state.claimboost=nil
@@ -1788,7 +1788,7 @@ Reanim.Start=function(data)
             if Internal.SpawnTp==2 or Internal.SpawnTp==3 then --// velocity isnt enough for these 2, we'll just increase it lol
                a.AssemblyLinearVelocity=fxz+(v3_010*(Axis*1.45))
             else
-               a.AssemblyLinearVelocity=fxz+(v3_010*(Axis*1.045))
+               a.AssemblyLinearVelocity=fxz+(v3_010*Axis)
             end
             if Internal.IsBreakJoints==false then --// position it above the character while the hrp is being teleported
                local Rhrp=Reanim.Character:FindFirstChild("HumanoidRootPart").CFrame 
@@ -1809,17 +1809,17 @@ Reanim.Start=function(data)
          local ok,res=pcall(isnetworkowner,part)
          if ok then owned=res end
       end
-      if owned==nil then owned=part.ReceiveAge==0 end
-      local hl=part:FindFirstChild("_UnclaimedHighlight")
+      if owned==nil then owned=part.ReceiveAge<1 end
+      local hl=part:FindFirstChild("Claim Check")
       if owned then
          if hl then hl:Destroy() end
       elseif not hl then
          hl=Instance.new("Highlight")
-         hl.Name="_UnclaimedHighlight"
-         hl.FillColor=Color3.fromRGB(255,50,50)
-         hl.FillTransparency=.9
+         hl.Name="Claim Check"
+         hl.FillColor=Color3.fromRGB(0,255,255)
+         hl.FillTransparency=2
          hl.OutlineColor=Color3.new(1,1,1)
-         hl.OutlineTransparency=0
+         hl.OutlineTransparency=.1
          hl.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
          hl.Adornee=part
          hl.Parent=part
@@ -1836,7 +1836,8 @@ Reanim.Start=function(data)
             if c and f then
                local h1=c:FindFirstChild("Handle")
                local h2=f:FindFirstChild("Handle")
-               if h1 and Internal.IsOwned(h1) and h2 then
+               Internal.IsOwned(h1)
+               if h1 and h2 then
                   Internal.Align(h1,h2,dt)
                else
                   continue 
