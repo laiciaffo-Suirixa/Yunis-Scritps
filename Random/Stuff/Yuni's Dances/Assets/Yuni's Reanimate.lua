@@ -785,8 +785,8 @@ Reanim.Start=function(data)
          con=nil
       end
    end
-   --// Setting
-   
+   --// Stuffsss
+   local Internal={}
    local RootPos=data.RootPos or 1
    local Vel=data.VelMode or 1
    local Rep10Fps=data.Set10FPS or false 
@@ -804,6 +804,9 @@ Reanim.Start=function(data)
    Reanim.CharacterScale=data.Scale or 1
    Reanim.ShiftlockEnabled=data.Shiftlock or false
    
+   Internal.PermDeath = true
+   
+   
    Reanim.ShiftlockScreenGui=Reanim.New("ScreenGui",nil,{
       IgnoreGuiInset=true,
       ZIndexBehavior=Enum.ZIndexBehavior.Sibling,
@@ -813,8 +816,7 @@ Reanim.Start=function(data)
       DisplayOrder=2147483647,
    })
    
-   --// Stuffsss
-   local Internal={}
+
    Internal.LimbBreakJoints=LimbBreakJoints
    Internal.HatReanimed=ReanimType=="Hat" and true or false
    
@@ -1058,7 +1060,7 @@ Reanim.Start=function(data)
             Internal.ClientTools[a]=true
             if not Internal.HatReanimed then
                if not Internal.LimbBreakJoints then 
-                  a.RequiresHandle=false
+                  a.RequiresHandle=true
                end
             end
             if Internal.HatReanimed then
@@ -1079,7 +1081,7 @@ Reanim.Start=function(data)
                   end
                   if not Internal.HatReanimed then
                      if not Internal.LimbBreakJoints then 
-                        a.RequiresHandle=false
+                        a.RequiresHandle=true
                      end
                   end
                   local han=Reanim.FindChild(a,"Handle")
@@ -1336,7 +1338,7 @@ Reanim.Start=function(data)
             local Hum=this:WaitForChild("Humanoid")
             task.spawn(function()
                if not Hum:FindFirstChild("mFolder") then return end
-               Hum:WaitForChild("mFolder").Parent=this
+               if Internal.PermDeath then Hum:WaitForChild("mFolder").Parent=this end 
             end)
             local h=Hum
             if hrp then
@@ -1584,7 +1586,7 @@ Reanim.Start=function(data)
                   char:BreakJoints()
                end
             end
-            pcall(function() h.mFolder.Parent=char end)
+            pcall(function() if Internal.PermDeath then h.mFolder.Parent=char end end)
             Reanim.Get("da")(char, function(v)
                if v:IsDescendantOf(Reanim.Character) then return end
                if not Internal.Running then Connect:Disconnect() return end
@@ -2640,7 +2642,7 @@ Reanim.Start=function(data)
             local hum=Internal.Character:WaitForChild("Humanoid")
             if c:FindFirstChild("mFolder") then
                found=true
-               c.mFolder:Destroy()
+               if Internal.PermDeath then c.mFolder:Destroy() end
             end
          end)
          RemoveConnection("Anti Fling")
@@ -2706,7 +2708,7 @@ Reanim.Start=function(data)
             local c=Internal.Character
             local hum=Internal.Character:WaitForChild("Humanoid")
             if c:FindFirstChild("mFolder") then
-               c.mFolder:Destroy()
+               if Internal.PermDeath then c.mFolder:Destroy() end
             end
          end)
          if plr.Character.Humanoid.Health<=10 then
@@ -2744,7 +2746,7 @@ Reanim.Start=function(data)
             local c=Internal.Character
             local hum=Internal.Character:WaitForChild("Humanoid")
             if c:FindFirstChild("mFolder") then
-               c.mFolder:Destroy()
+               if Internal.PermDeath then c.mFolder:Destroy() end
             end
          end)
          if Internal.HatReanimed then
@@ -2782,7 +2784,7 @@ Reanim.Start=function(data)
             local c=Internal.Character
             local hum=Internal.Character:WaitForChild("Humanoid")
             if c:FindFirstChild("mFolder") then
-               c.mFolder:Destroy()
+               if Internal.PermDeath then c.mFolder:Destroy() end
             end
          end)
          local HatMap,HatNameMap=loadstring(game:HttpGet("https://raw.githubusercontent.com/laiciaffo-Suirixa/Yunis-Scritps/refs/heads/main/Random/Stuff/Yuni's%20Dances/Assets/HatMaps.lua"))()
