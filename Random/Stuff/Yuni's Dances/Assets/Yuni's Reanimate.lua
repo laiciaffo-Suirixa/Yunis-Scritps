@@ -1378,7 +1378,7 @@ Reanim.Start=function(data)
                end
             end
          end)
-         local network=math.clamp(plr:GetNetworkPing(),.25,1)
+         local network=math.clamp(plr:GetNetworkPing(),.15,1)
          if plr.Backpack:FindFirstChildOfClass("Tool") then 
             local hrp=char:WaitForChild("HumanoidRootPart")
             local Rhrp=Reanim.Character:FindFirstChild("Torso").CFrame 
@@ -1386,24 +1386,25 @@ Reanim.Start=function(data)
             local ok = false
             local Tools = {}
             hrp.CFrame = Rhrp * cf(0,0,10)
+            hrp.AssemblyLinearVelocity = Vector3.zero
+            hrp.AssemblyAngularVelocity = Vector3.zero
             task.spawn(function()
                while true do
+                  rs.PreSimulation:Wait()
                   if ok == true then break end
                   hrp.CFrame = Rhrp * cf(0,0,10)
                   hrp.AssemblyLinearVelocity = Vector3.zero
                   hrp.AssemblyAngularVelocity = Vector3.zero
-                  wait()
                end 
             end)
             wait(network)
-            ok = true
-            
             for _,v in plr.Backpack:GetChildren() do
                if v:IsA("Tool") then
                   if not v:FindFirstChild("Handle") then continue end
                   v.Parent = char
                end
             end
+            ok = true
             wait(network/10)
             for _,v in char:GetChildren() do
                if v:IsA("Tool") then
@@ -1414,21 +1415,30 @@ Reanim.Start=function(data)
             task.spawn(function()
                local elapsed = 0
                repeat
-                  wait()
+                  rs.PreSimulation:Wait()
                   elapsed += 1
-               until not char:FindFirstChild("Right Arm") and not char:FindFirstChild("RightHand") or elapsed >= 10
+               until not (char:FindFirstChild("Right Arm") and not char:FindFirstChild("RightHand")) or elapsed >= 100*(1.5+(network*1.13))
+               wait(network/10)
                for _,v in plr.Backpack:GetChildren() do
                   if v:IsA("Tool") then
                      if not v:FindFirstChild("Handle") then continue end
                      table.insert(Tools, v)
                   end
                end
-               for _=1,3 do 
+               for _,v in char:GetChildren() do
+                  if v:IsA("Tool") then
+                     if not v:FindFirstChild("Handle") then continue end
+                     v.Parent = plr.Backpack
+                     table.insert(Tools, v)
+                  end
+               end
+               for _=0,3 do 
                   for _,v in Tools do
                      if v:IsA("Tool") then
                         task.spawn(function()
                            v.Parent = char
-                           wait(.001)
+                           v.Handle.CFrame = Rhrp
+                           rs.PostSimulation:Wait(.001)
                            v.Parent = plr.Backpack
                         end)
                      end
@@ -1574,10 +1584,10 @@ Reanim.Start=function(data)
          end 
          local hrp=char:FindFirstChild("HumanoidRootPart")
          local Rhrp=Reanim.Character:FindFirstChild("HumanoidRootPart").CFrame 
-         local t=os.clock()+(.1+(network/1.5)) --// Should be enough to combat network ping 
+         local t=os.clock()+(.1+(network/1.1)) --// Should be enough to combat network ping 
          local flip=hrp.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(-1.5707963267948966,0,0)
-         local void=hrp.CFrame*CFrame.new(0,fpdh+.3+(network/5),0)*CFrame.Angles(-1.5707963267948966,0,0)
-         task.delay(.1+(network/2.1), function()
+         local void=hrp.CFrame*CFrame.new(0,fpdh+.55+(network/2)-(hrp.CFrame.Position.Y/1.1),0)*CFrame.Angles(-1.5707963267948966,0,0)
+         task.delay(.15+(network/1.1), function()
             local h=char:FindFirstChild("Humanoid")
             if hrp then
                if h then
@@ -1952,7 +1962,7 @@ Reanim.Start=function(data)
       Reanim.CreateCharacter(Internal.IntPos)
       task.delay(.001, function()
          task.spawn(function() Internal.DoHatReanim(Internal.Character, true) end)
-         wait(.05)
+         wait(.1)
          IsBreaking=false
       end)
       Internal.Character.DescendantAdded:Connect(Internal.DescAdd)
@@ -1963,9 +1973,11 @@ Reanim.Start=function(data)
       if Internal.LimbBreakJoints==false then
          plr.CharacterAdded:Wait()
       end
-      IsBreaking=false
       Reanim.CreateCharacter(Internal.IntPos)
       task.spawn(Internal.DoBreakJoints,Internal.Character)
+      task.delay(.2,function()
+         IsBreaking=false
+      end)
    end
    Reanim.Character:ScaleTo(1) 
    Internal.Character.DescendantAdded:Connect(Internal.DescAdd)
