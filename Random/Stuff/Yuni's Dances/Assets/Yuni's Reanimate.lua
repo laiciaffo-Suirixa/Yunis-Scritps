@@ -1378,7 +1378,7 @@ Reanim.Start=function(data)
                end
             end
          end)
-         local network=math.clamp(plr:GetNetworkPing(),.15,1)
+         local network=math.clamp(plr:GetNetworkPing(),.1,1)
          if plr.Backpack:FindFirstChildOfClass("Tool") then 
             local hrp=char:WaitForChild("HumanoidRootPart")
             local Rhrp=Reanim.Character:FindFirstChild("Torso").CFrame 
@@ -1584,9 +1584,9 @@ Reanim.Start=function(data)
          end 
          local hrp=char:FindFirstChild("HumanoidRootPart")
          local Rhrp=Reanim.Character:FindFirstChild("HumanoidRootPart").CFrame 
-         local t=os.clock()+(.1+(network/1.1)) --// Should be enough to combat network ping 
+         local t=os.clock()+(.1+(network/1.5)) --// Should be enough to combat network ping 
          local flip=hrp.CFrame*CFrame.new(0,-3,0)*CFrame.Angles(-1.5707963267948966,0,0)
-         local void=hrp.CFrame*CFrame.new(0,fpdh+.55+(network/2)-(hrp.CFrame.Position.Y/1.1),0)*CFrame.Angles(-1.5707963267948966,0,0)
+         local void=hrp.CFrame*CFrame.new(0,fpdh+(2.4*(1.4+(network/1.25)))-hrp.CFrame.Position.Y,0)*CFrame.Angles(-1.5707963267948966,0,0)
          task.delay(.15+(network/1.1), function()
             local h=char:FindFirstChild("Humanoid")
             if hrp then
@@ -1786,7 +1786,7 @@ Reanim.Start=function(data)
                   local Rhrp=Reanim.Character:FindFirstChild("HumanoidRootPart")
                   if Rhrp then
                      local scale=Reanim.Character:GetScale()
-                     -- a.CFrame=Rhrp.CFrame*CFrame.new(0, 4*scale, 0)
+                     a.CFrame=Rhrp.CFrame*CFrame.new(0, 4*scale, 0)
                   end
                   a.AssemblyLinearVelocity=Vector3.new(0, Axis*2, 0)
                   state.claimed=nil
@@ -1800,7 +1800,7 @@ Reanim.Start=function(data)
             if Internal.SpawnTp==2 or Internal.SpawnTp==3 then --// velocity isnt enough for these 2, we'll just increase it lol
                a.AssemblyLinearVelocity=(v3_010*(Axis*1.45))
             else
-               a.AssemblyLinearVelocity=(v3_010*(Axis*1.045))
+               a.AssemblyLinearVelocity=(v3_010*(Axis*1.075))
             end
             if Internal.IsBreakJoints==false then --// position it above the character while the hrp is being teleported
                local Rhrp=Reanim.Character:FindFirstChild("HumanoidRootPart").CFrame 
