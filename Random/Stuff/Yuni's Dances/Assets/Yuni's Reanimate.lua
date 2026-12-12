@@ -1397,7 +1397,7 @@ Reanim.Start=function(data)
                   hrp.AssemblyAngularVelocity = Vector3.zero
                end 
             end)
-            wait(network)
+            wait(network+.175)
             for _,v in plr.Backpack:GetChildren() do
                if v:IsA("Tool") then
                   if not v:FindFirstChild("Handle") then continue end
@@ -2733,7 +2733,7 @@ Reanim.Start=function(data)
             Reanim.Character:ScaleTo(Internal.GetFigureScale()) 
          elseif Internal.LimbBreakJoints==true then
             Reanim.Character:ScaleTo(1) 
-            pcall(Internal.DoBreakJoints)
+            pcall(Internal.DoBreakJoints,Internal.Character)
             wait(.1)
             Reanim.Character:ScaleTo(Internal.GetFigureScale()) 
             Internal.RespawnCon=plr.CharacterAdded:Connect(CharCon)
