@@ -1100,8 +1100,6 @@ Reanim.Start=function(data)
             end)
             client.Destroying:Connect(function() prscon:Disconnect() end)
          end
-      elseif a:IsA("Accessory") and Internal.LimbBreakJoints and Internal.HatReanimed==false then
-         Internal.Accessories[a.Name]=a
       end
    end
    
@@ -1163,103 +1161,132 @@ Reanim.Start=function(data)
          Internal.OnBreakJointsProcess=true
          Internal.IsBreakJoints=false
          local this=c
-         local HatsNames={}
          local network=math.clamp(plr:GetNetworkPing(),.25,1)
-         -- task.spawn(function()
-            if plr.Backpack:FindFirstChildOfClass("Tool") then 
-               local hrp=this:WaitForChild("HumanoidRootPart")
-               local Rhrp=Reanim.Character:FindFirstChild("Torso").CFrame 
-               local cf = CFrame.new
-               local ok = false
-               hrp.CFrame = Rhrp * cf(0,0,10)
-               task.spawn(function()
-                  while true do
-                     if ok == true then break end
-                     hrp.CFrame = Rhrp * cf(0,0,10)
-                     hrp.AssemblyLinearVelocity = Vector3.zero
-                     hrp.AssemblyAngularVelocity = Vector3.zero
-                     wait()
-                  end 
-               end)
-               wait(network)
-               ok = true
-               for _,v in plr.Backpack:GetChildren() do
-                  if v:IsA("Tool") then
-                     if not v: FindFirstChild("Handle") then continue end
-                     v.Parent = this
-                     v.Handle.CFrame = Rhrp
-                     v.Handle.AssemblyLinearVelocity = Vector3.zero
-                     v.Handle.AssemblyAngularVelocity = Vector3.zero
-                  end
-               end
-               wait(network/2)
-            end
-         -- end)
-         for Index, Accessory in this:GetDescendants() do
-            if Accessory:IsA("Accessory") then
-               if HatsNames[Accessory.Name] then
-                  if HatsNames[Accessory.Name] == "Unknown" then
-                     HatsNames[Accessory.Name]={}
-                  end
-                  table.insert(HatsNames[Accessory.Name], Accessory)
-               else
-                  HatsNames[Accessory.Name]="Unknown"
+         if plr.Backpack:FindFirstChildOfClass("Tool") then 
+            local hrp=this:WaitForChild("HumanoidRootPart")
+            local Rhrp=Reanim.Character:FindFirstChild("Torso").CFrame 
+            local cf = CFrame.new
+            local ok = false
+            hrp.CFrame = Rhrp * cf(0,0,10)
+            task.spawn(function()
+               while true do
+                  if ok == true then break end
+                  hrp.CFrame = Rhrp * cf(0,0,10)
+                  hrp.AssemblyLinearVelocity = Vector3.zero
+                  hrp.AssemblyAngularVelocity = Vector3.zero
+                  wait()
+               end 
+            end)
+            wait(network)
+            ok = true
+            for _,v in plr.Backpack:GetChildren() do
+               if v:IsA("Tool") then
+                  if not v: FindFirstChild("Handle") then continue end
+                  v.Parent = this
+                  v.Handle.CFrame = Rhrp
+                  v.Handle.AssemblyLinearVelocity = Vector3.zero
+                  v.Handle.AssemblyAngularVelocity = Vector3.zero
                end
             end
+            wait(network/2)
          end
-         for Index, Tables in pairs(HatsNames) do
-            if type(Tables) == "table" then
-               local Number=1
-               for Index2, Names in ipairs(Tables) do
-                  Names.Name=Names.Name .. Number
-                  Number=Number + 1
+         local Seen={}
+         local Claimed={}
+         local Swept=false
+         
+         local GetKey=function (acc,handle)
+            local mesh=handle:IsA("MeshPart") and handle or handle:FindFirstChildOfClass("SpecialMesh")
+            local meshId,texId="",""
+            if mesh then
+               meshId=mesh.MeshId
+               texId=mesh:IsA("MeshPart") and mesh.TextureID or mesh.TextureId
+            end
+            return acc:GetAttribute("_Yuni_OrigName").."|"..meshId.."|"..texId
+         end
+         
+         local RegisterAccessory=function(acc)
+            if Seen[acc] then return end
+            Seen[acc]=true
+            if not acc:GetAttribute("_Yuni_OrigName") then
+               acc:SetAttribute("_Yuni_OrigName",acc.Name)
+            end
+            
+            local handle=acc:WaitForChild("Handle",10)
+            if not handle then return end
+            local deadline=os.clock()+3
+            while not handle:FindFirstChildOfClass("Attachment") and os.clock()<deadline do
+               task.wait()
+            end
+            if not (Internal and Internal.Running) then return end
+            if not acc:IsDescendantOf(this) then return end
+            
+            local key=GetKey(acc,handle)
+            local name
+            for _,f in Reanim.Character:GetChildren() do
+               if f:IsA("Accessory") and not Claimed[f.Name] and f:GetAttribute("_Yuni_Key")==key then
+                  name=f.Name
+                  break
                end
             end
+            local hasClone=name~=nil
+            if not hasClone then
+               local base=acc:GetAttribute("_Yuni_OrigName")
+               local n=0
+               name=base
+               while Claimed[name] or Reanim.Character:FindFirstChild(name) do
+                  n+=1
+                  name=base..n
+               end
+            end
+            Claimed[name]=true
+            acc.Name=name
+            Internal.Accessories[name]=acc
+            if Swept then pcall(function() handle:BreakJoints() end) end
+            if hasClone then return end
+            
+            local FakeAccessory=acc:Clone()
+            local Handle=FakeAccessory:FindFirstChild("Handle")
+            if not Handle then FakeAccessory:Destroy() return end
+            FakeAccessory:SetAttribute("_Yuni_Cloned_Accs",true)
+            FakeAccessory:SetAttribute("_Yuni_Key",key)
+            pcall(function() Handle:FindFirstChildWhichIsA("Weld"):Destroy() end)
+            local oldsize=Handle.Size
+            Reanim.Get("gpcs")(Handle,"Size", function()
+               if Handle.Size~=oldsize then Handle.Size=oldsize end
+            end)
+            local Weld=Instance.new("Weld")
+            Weld.Name="AccessoryWeld"
+            Weld.Part0=Handle
+            local Attachment=Handle:FindFirstChildOfClass("Attachment")
+            local Target=Attachment and Reanim.Character:FindFirstChild(Attachment.Name,true)
+            if Target then
+               Weld.C0=Attachment.CFrame
+               Weld.C1=Target.CFrame
+               Weld.Part1=Target.Parent
+            else
+               local Head=Reanim.Character:FindFirstChild("Head")
+               Weld.Part1=Head
+               Weld.C1=CFrame.new(0,Head.Size.Y/2,0) * FakeAccessory.AttachmentPoint:Inverse()
+            end
+            Handle.CFrame=Weld.Part1.CFrame * Weld.C1 * Weld.C0:Inverse()
+            Handle.Transparency=1
+            Weld.Parent=Handle
+            FakeAccessory.Parent=Reanim.Character
          end
-         table.clear(HatsNames)
-         local Connect=Reanim.Get("da")(this, function(v)
+         
+         if Internal.AccCon then Internal.AccCon:Disconnect() end
+         Internal.AccCon=Reanim.Get("da")(this, function(v)
             if v:IsDescendantOf(Reanim.Character) then return end
             if v:IsA("Motor6D") and v.Name~="Neck" then
                v:Destroy()
             elseif v:IsA("Script") then
                v.Enabled=false
             elseif v:IsA("Accessory") then
-               Internal.Accessories[v.Name]=v
-               local FakeAccessory=v:Clone()
-               local Handle=FakeAccessory:FindFirstChild("Handle")
-               if not Handle then FakeAccessory:Destroy() return end
-               task.spawn(function()
-                  pcall(function() Handle:FindFirstChildWhichIsA("Weld"):Destroy() end)
-                  local oldsize=Handle.Size
-                  Reanim.Get("gpcs")(Handle,"Size", function()
-                     if Handle.Size~=oldsize then Handle.Size=oldsize end
-                  end)
-                  local Weld=Instance.new("Weld"); do
-                     Weld.Name="AccessoryWeld"
-                     Weld.Part0=Handle
-                  end
-                  repeat wait() until Handle:FindFirstChildOfClass("Attachment")
-                  local Attachment=Handle:FindFirstChildOfClass("Attachment")
-                  if Attachment then
-                     Weld.C0=Attachment.CFrame
-                     Weld.C1=Reanim.Character:FindFirstChild(tostring(Attachment), true).CFrame
-                     Weld.Part1=Reanim.Character:FindFirstChild(tostring(Attachment), true).Parent
-                  else
-                     Weld.Part1=Reanim.Character:FindFirstChild("Head")
-                     Weld.C1=CFrame.new(0,this.Head.Size.Y/2,0) * FakeAccessory.AttachmentPoint:Inverse()
-                  end
-                  Handle.CFrame=Weld.Part1.CFrame * Weld.C1 * Weld.C0:Inverse()
-                  Handle.Transparency=1
-                  Weld.Parent=Handle
-               end)
-               FakeAccessory:SetAttribute("_Yuni_Cloned_Accs",true)
-               if not Reanim.Character:FindFirstChild(v.Name) then
-                  FakeAccessory.Parent=Reanim.Character
-               end
+               RegisterAccessory(v)
             end
          end)
          for _,v in this:GetDescendants() do
-            if v:IsDescendantOf(Reanim.Character) then return end
+            if v:IsDescendantOf(Reanim.Character) then continue end
             if v:IsA("Motor6D") and v.Name~="Neck" then
                v:Destroy()
             elseif v:IsA("Script") then
@@ -1267,41 +1294,7 @@ Reanim.Start=function(data)
             elseif v:IsA("BasePart") then
                v.CanCollide=false
             elseif v:IsA("Accessory") then
-               task.spawn(function()
-                  local FakeAccessory=v:Clone()
-                  local Handle=FakeAccessory:FindFirstChild("Handle")
-                  if not Handle then return end
-                  Internal.Accessories[v.Name]=v 
-                  task.spawn(function()
-                     pcall(function() Handle:FindFirstChildWhichIsA("Weld"):Destroy() end)
-                     local oldsize=Handle.Size
-                     Reanim.Get("gpcs")(Handle,"Size", function()
-                        if Handle.Size~=oldsize then Handle.Size=oldsize end
-                     end)
-                     local Weld=Instance.new("Weld"); do
-                        Weld.Name="AccessoryWeld"
-                        Weld.Part0=Handle
-                     end
-                     repeat wait() until Handle:FindFirstChildOfClass("Attachment")
-                     local Attachment=Handle:FindFirstChildOfClass("Attachment")
-                     if Attachment then
-                        Weld.C0=Attachment.CFrame
-                        Weld.C1=Reanim.Character:FindFirstChild(tostring(Attachment), true).CFrame
-                        Weld.Part1=Reanim.Character:FindFirstChild(tostring(Attachment), true).Parent
-                     else
-                        Weld.Part1=Reanim.Character:FindFirstChild("Head")
-                        Weld.C1=CFrame.new(0,this.Head.Size.Y/2,0) * FakeAccessory.AttachmentPoint:Inverse()
-                     end
-                     Handle.CFrame=Weld.Part1.CFrame * Weld.C1 * Weld.C0:Inverse()
-                     Handle.Transparency=1
-                     Weld.Parent=Handle
-                  end)
-                  Internal.Accessories[v.Name]=v
-                  FakeAccessory:SetAttribute("_Yuni_Cloned_Accs",true)
-                  if not Reanim.Character:FindFirstChild(v.Name) then
-                     FakeAccessory.Parent=Reanim.Character
-                  end
-               end)
+               task.spawn(RegisterAccessory,v)
             end
          end
          for _,v in this:GetChildren() do
@@ -1322,6 +1315,7 @@ Reanim.Start=function(data)
                if not hrp or this:WaitForChild("Humanoid").Health==0 then break end 
             end 
          end)
+         Swept=true
          for n,a in Internal.Accessories do
             local ok=pcall(function() this:WaitForChild(n,.2):FindFirstChild("Handle"):BreakJoints() end)
             if not ok then
