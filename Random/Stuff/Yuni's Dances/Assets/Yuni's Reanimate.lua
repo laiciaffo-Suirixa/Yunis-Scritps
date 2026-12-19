@@ -1493,7 +1493,7 @@ Reanim.Start=function(data)
             local MappedHandle=GetAccessoryMap(Handle)
             task.spawn(function()
                pcall(function() Handle:FindFirstChildWhichIsA("Weld"):Destroy() end)
-               
+               acc.Handle:BreakJoints()
                local oldsize=Handle.Size
                Reanim.Get("gpcs")(Handle,"Size", function()
                   if Handle.Size~=oldsize then Handle.Size=oldsize end
@@ -1562,7 +1562,6 @@ Reanim.Start=function(data)
                end 
             end)
             FakeAcc:SetAttribute("_Yuni_Cloned_Accs",true)
-            acc.Handle:BreakJoints()
             if not Reanim.Character:FindFirstChild(NumericName) then
                FakeAcc.Parent=Reanim.Character
             else
@@ -1677,8 +1676,7 @@ Reanim.Start=function(data)
       local clock=os.clock()
       local vmag=vector.magnitude
       local vn=vector.normalize
-      local PPart=b
-      local claimpos=PPart.Position
+      local claimpos=b.Position
       local Axis=(Internal.IsBreakJoints==false and Internal.YVel*1.5 or Internal.YVel)+(math.sin((clock*.5)+1)/2)
       local stateKey=stateKey or a.Name
       local state=Internal.HatClaimState[stateKey]
@@ -1724,7 +1722,7 @@ Reanim.Start=function(data)
                if Rhrp then
                   local scale=Reanim.Character:GetScale()
                   local RCF=Rhrp.CFrame * CFrame.new(TimeCos,3*scale+TimeSin,0)
-                  -- a.CFrame=RCF
+                  a.CFrame=RCF
                end
             end
             
@@ -1788,14 +1786,7 @@ Reanim.Start=function(data)
                state.claimboost=nil
             end
             state.claimed=nil
-            local fv=b.AssemblyLinearVelocity
-            local fxz=fv*v3_101
-            
-            if Internal.SpawnTp==2 or Internal.SpawnTp==3 then --// velocity isnt enough for these 2, we'll just increase it lol
-               a.AssemblyLinearVelocity=(v3_010*(Axis*1.45))
-            else
-               a.AssemblyLinearVelocity=(v3_010*(Axis*1.075))
-            end
+            a.AssemblyLinearVelocity=(v3_010*(Axis*1.075))
             if Internal.IsBreakJoints==false then --// position it above the character while the hrp is being teleported
                local Rhrp=Reanim.Character:FindFirstChild("HumanoidRootPart").CFrame 
                local scale=Reanim.Character:GetScale() 
