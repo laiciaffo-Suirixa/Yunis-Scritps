@@ -29,7 +29,7 @@ function Animator:Step(time)
    if not rig or not animation then return end 
    local speed=self.Speed or 1
    local alpha=self.Alpha or 1
-   local looped=self.Looped or true 
+   local looped=self.Looped~=false
    local map=self.map
    local t=0
    if typeof(time)=="Instance" and time:IsA("Sound") then 
@@ -39,7 +39,7 @@ function Animator:Step(time)
    end 
    time=t
    if map then
-      time=map[1][2] + (time - map[1][1]) * (map[2][2] - map[2][1]) / (map[1][2] - map[1][1])
+      time=map[2][1] + (time - map[1][1]) * (map[2][2] - map[2][1]) / (map[1][2] - map[1][1])
    end
    
    if self._Rig~=rig then
@@ -154,14 +154,14 @@ function Animator:Step(time)
       end
       
       local cf=CFrame.identity
+      local a=(time - t1) / (t2 - t1) 
       if k1~=nil then
          if k2~=nil then
-            local a=alpha==1 and 1 or (time - t1) / (t2 - t1) 
             local es,ed=k1.EasingStyle,k1.EasingDirection
             if es=="Constant" then 
-               if ed=="Out" then
+               if ed=="In" then
                   a=1
-               elseif ed=="In" then
+               elseif ed=="Out" then
                   a=0
                else
                   a=a<.5 and 0 or 1
@@ -189,9 +189,9 @@ function Animator:Step(time)
       local cf=poses[name] or CFrame.identity
       cf=cf.Rotation+(cf.Position*scale)
       if alpha==1 then
-         joint.Transform=joint.Transform:Lerp(cf, alpha)
-      elseif alpha<.99 then
          joint.Transform=cf
+      elseif alpha~=0 then
+         joint.Transform=joint.Transform:Lerp(cf, alpha)
       end
    end
 end
