@@ -3,7 +3,6 @@
 
 --// Yuni's Animator
 local GetJoints=function(Model)
-   print(Model)
    local Motors,Welds={},{}
    for _,part in Model:GetDescendants() do
       if part:IsA("BasePart") then
@@ -171,31 +170,35 @@ function Animator:Update(time)
    local prev,next=getSurrounding(self._Animation,self._TimePosition)
    if not prev or not next then return end 
    local span=CurrentTime-prev.Time
-   local Alpha=self.Alpha==1 and 1 or (self._TimePosition-prev.Time)/(next.Time-prev.Time)
-   local Blend=Alpha
-   for Part,Data in next.PoseData do
-      local PreviousPose=prev.PoseData[Part]
-      local PoseCFrame=Data.CFrame
-      local Ease=TweenService:GetValue(Alpha,Data.EaseStyle,Data.EaseDirection)
-      if PreviousPose then
-         PoseCFrame=PreviousPose.CFrame:Lerp(Data.CFrame,Ease)
-      end 
+   local Alpha=self.Alpha == 1 and 1 or span / (next.Time-prev.Time)
+   for Part,Data in prev.PoseData do
+      local NextPose=next.PoseData[Part] or Data
+      local cf=Data.CFrame
+      local ease, dir = "Cubic", "Out"
+      if not NextPose.EaseStyle then 
+         ease = "Cubic"
+      else
+         ease = NextPose.EaseStyle
+      end
+      if not NextPose.EaseDirection then 
+         dir = "Out"
+      else
+         dir = NextPose.EaseDirection
+      end
+      local Ease=TweenService:GetValue(Alpha,(ease or "Cubic"),(dir or "In"))
+      local PoseCFrame=cf:Lerp(NextPose.CFrame,Ease)
       local motor=self._Motors[Part]
       local scale=self.Rig:GetScale() or 1
       PoseCFrame=PoseCFrame.Rotation+(PoseCFrame.Position*scale)
       if motor then
-         if Blend>=1 then
-            motor.Transform=PoseCFrame
-         elseif Blend>0 then
-            motor.Transform=motor.Transform:Lerp(PoseCFrame,Ease)
-         end
+         motor.Transform=PoseCFrame
          motor.Enabled=true
       end 
       local weld=self._Welds[Part]
       if weld and self.ShouldUseProps==true then
-         if Blend>=1 then
+         if Alpha>=1 then
             weld.Joint.C0=PoseCFrame
-         elseif Blend>0 then
+         elseif Alpha>0 then
             weld.Joint.C0=weld.Joint.C0:Lerp(PoseCFrame,Blend)
          end
       end 

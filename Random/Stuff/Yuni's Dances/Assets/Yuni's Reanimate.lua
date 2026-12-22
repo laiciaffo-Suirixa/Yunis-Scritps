@@ -1743,8 +1743,8 @@ Reanim.Start=function(data)
             local claim=state.claimed
             local velm=vmag(vel)/1000
             Axis=Internal.YVel+(velm*math.max(velm+(age+velm),.01))
-            TimeCos=.001*math.cos(os.clock()*15)
-            TimeSin=.001*math.sin(os.clock()*15)+velm
+            TimeCos=.01*math.cos(os.clock()*15)
+            TimeSin=.01*math.sin(os.clock()*15)+velm
             if claim and (clock-claim)<5.67 then 
                a.Massless=false
                a.CustomPhysicalProperties=nil
@@ -1943,8 +1943,8 @@ Reanim.Start=function(data)
    
    --// Begin
    local IsBreaking=true 
+   Reanim.CreateCharacter(Internal.IntPos)
    if Internal.HatReanimed then
-      Reanim.CreateCharacter(Internal.IntPos)
       task.delay(.001, function()
          task.spawn(function() Internal.DoHatReanim(Internal.Character, true) end)
          wait(.1)
@@ -1958,7 +1958,6 @@ Reanim.Start=function(data)
       if Internal.LimbBreakJoints==false then
          plr.CharacterAdded:Wait()
       end
-      Reanim.CreateCharacter(Internal.IntPos)
       task.spawn(Internal.DoBreakJoints,Internal.Character)
       task.delay(.2,function()
          IsBreaking=false
