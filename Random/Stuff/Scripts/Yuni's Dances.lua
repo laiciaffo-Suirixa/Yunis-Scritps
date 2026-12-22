@@ -88,7 +88,7 @@ local UpdateInfo=UI:NewTab("Update Info")
 
 
 UpdateInfo:AddDivider({
-   Text="Version: 1.01"
+   Text="Version: 1.02"
 })
 UpdateInfo:AddDivider({
    Text="Updates"
@@ -96,12 +96,9 @@ UpdateInfo:AddDivider({
 UpdateInfo:AddParagraph({
    Text=[[
 || Additions:
-   -- Added Anim Module and Emote master volumes to the settings tab,
+   -- Added auto hat renamer for the limb breakjoints whenever character respawns
 || Fixes: 
-   -- Fixed an issue where you select an anim module after executing the script causes the previous anim modules m.Update to get applied across all anim modules,
-   causing you to re execute the script 
-   -- Fixed Camera bobbing issue
-   -- Tool Equip support(Beta)
+   -- Animations aint smooth when alpha is below 1 on Yuni's Animator
  ]],
    TextSize=20,
 })
